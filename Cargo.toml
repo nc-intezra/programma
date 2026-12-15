@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["crates/gq4x", "crates/programma"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/nc-intezra/programma"
+rust-version = "1.95"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

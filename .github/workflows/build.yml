@@ -1,0 +1,109 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+  # Built on the oldest supported glibc of each family so one package covers all releases.
+  deb:
+    needs: test
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends curl ca-certificates build-essential git
+      - uses: actions/checkout@v4
+      - run: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      - run: |
+          . "$HOME/.cargo/env"
+          cargo install cargo-deb --locked
+          cargo deb -p programma
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: target/debian/*.deb
+
+  rpm:
+    needs: test
+    runs-on: ubuntu-latest
+    container: rockylinux/rockylinux:8
+    steps:
+      - run: dnf install -y gcc git
+      - uses: actions/checkout@v4
+      - run: curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      - run: |
+          . "$HOME/.cargo/env"
+          cargo install cargo-generate-rpm --locked
+          cargo build --release --workspace
+          cargo generate-rpm -p crates/programma --payload-compress xz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: target/generate-rpm/*.rpm
+
+  # Install the packages on every supported release and check that they resolve and run.
+  install-deb:
+    needs: deb
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+      - run: apt-get update && apt-get install -y ./programma_*.deb
+      - run: programma-cli --version && programma-cli chips w25q256 && programma-cli --sim read -c 24C02 -o /tmp/x.bin
+      - run: programma --version
+      - run: test -f /usr/lib/udev/rules.d/60-programma-gq4x.rules
+
+  install-rpm:
+    needs: rpm
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["rockylinux/rockylinux:8", "rockylinux/rockylinux:9", "rockylinux/rockylinux:10"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rpm
+      - run: dnf install -y ./programma-*.rpm
+      - run: programma-cli --version && programma-cli chips w25q256 && programma-cli --sim read -c 24C02 -o /tmp/x.bin
+      - run: programma --version
+      - run: test -f /usr/lib/udev/rules.d/60-programma-gq4x.rules
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [install-deb, install-rpm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            deb/*.deb
+            rpm/*.rpm

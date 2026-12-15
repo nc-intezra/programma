@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=programma
+GenericName=Chip Programmer
+Comment=Read, write and verify EPROM, EEPROM and flash chips with the GQ-4X programmer
+Exec=programma %f
+Icon=programma
+Terminal=false
+Categories=Development;Electronics;
+Keywords=EPROM;EEPROM;flash;programmer;GQ-4X;burner;
+StartupWMClass=programma

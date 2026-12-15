@@ -1,0 +1,589 @@
+# Built-in chip database for programma.
+# Add your own entries in ~/.config/programma/chips.toml using the same format;
+# an entry with the same name replaces the built-in one.
+
+[[chip]]
+name = "2716"
+manufacturer = "Generic"
+family = "eprom27"
+size = "2K"
+vcc = 5.0
+vpp = 25.0
+package = "DIP24"
+
+[[chip]]
+name = "2732"
+manufacturer = "Generic"
+family = "eprom27"
+size = "4K"
+vcc = 5.0
+vpp = 25.0
+package = "DIP24"
+
+[[chip]]
+name = "2532"
+manufacturer = "Texas Instruments"
+family = "eprom27"
+size = "4K"
+vcc = 5.0
+vpp = 25.0
+package = "DIP24"
+notes = "TI pinout; differs from 2732"
+
+[[chip]]
+name = "2764"
+manufacturer = "Generic"
+family = "eprom27"
+size = "8K"
+vcc = 5.0
+vpp = 21.0
+package = "DIP28"
+
+[[chip]]
+name = "27C64"
+manufacturer = "Generic"
+family = "eprom27"
+size = "8K"
+vcc = 5.0
+vpp = 12.5
+package = "DIP28"
+
+[[chip]]
+name = "27C128"
+manufacturer = "Generic"
+family = "eprom27"
+size = "16K"
+vcc = 5.0
+vpp = 12.5
+package = "DIP28"
+
+[[chip]]
+name = "27C256"
+manufacturer = "Generic"
+family = "eprom27"
+size = "32K"
+vcc = 5.0
+vpp = 12.5
+package = "DIP28"
+
+[[chip]]
+name = "27C512"
+manufacturer = "Generic"
+family = "eprom27"
+size = "64K"
+vcc = 5.0
+vpp = 12.5
+package = "DIP28"
+
+[[chip]]
+name = "27C010"
+manufacturer = "Generic"
+family = "eprom27"
+size = "128K"
+vcc = 5.0
+vpp = 12.75
+package = "DIP32"
+
+[[chip]]
+name = "27C020"
+manufacturer = "Generic"
+family = "eprom27"
+size = "256K"
+vcc = 5.0
+vpp = 12.75
+package = "DIP32"
+
+[[chip]]
+name = "27C040"
+manufacturer = "Generic"
+family = "eprom27"
+size = "512K"
+vcc = 5.0
+vpp = 12.75
+package = "DIP32"
+
+[[chip]]
+name = "27C080"
+manufacturer = "Generic"
+family = "eprom27"
+size = "1M"
+vcc = 5.0
+vpp = 12.75
+package = "DIP32"
+
+[[chip]]
+name = "27C801"
+manufacturer = "STMicroelectronics"
+family = "eprom27"
+size = "1M"
+vcc = 5.0
+vpp = 12.75
+package = "DIP32"
+
+[[chip]]
+name = "27C1024"
+manufacturer = "Generic"
+family = "eprom27"
+size = "128K"
+vcc = 5.0
+vpp = 12.75
+package = "DIP40"
+adapter = "40-pin adapter"
+notes = "16-bit wide (64K words); needs a DIP40 adapter"
+
+[[chip]]
+name = "27C4096"
+manufacturer = "Generic"
+family = "eprom27"
+size = "512K"
+vcc = 5.0
+vpp = 12.75
+package = "DIP40"
+adapter = "40-pin adapter"
+notes = "16-bit wide (256K words); needs a DIP40 adapter"
+
+[[chip]]
+name = "28C16"
+manufacturer = "Generic"
+family = "eeprom28"
+size = "2K"
+page_size = 1
+package = "DIP24"
+
+[[chip]]
+name = "28C64"
+manufacturer = "Generic"
+family = "eeprom28"
+size = "8K"
+page_size = 64
+package = "DIP28"
+
+[[chip]]
+name = "28C256"
+manufacturer = "Generic"
+family = "eeprom28"
+size = "32K"
+page_size = 64
+package = "DIP28"
+
+[[chip]]
+name = "28C010"
+manufacturer = "Generic"
+family = "eeprom28"
+size = "128K"
+page_size = 128
+package = "DIP32"
+
+[[chip]]
+name = "28C040"
+manufacturer = "Generic"
+family = "eeprom28"
+size = "512K"
+page_size = 256
+package = "DIP32"
+
+[[chip]]
+name = "SST39SF010A"
+manufacturer = "Microchip (SST)"
+family = "flash29"
+size = "128K"
+page_size = 1
+sector_size = 4096
+jedec_id = "BFB5"
+package = "DIP32"
+
+[[chip]]
+name = "SST39SF020A"
+manufacturer = "Microchip (SST)"
+family = "flash29"
+size = "256K"
+page_size = 1
+sector_size = 4096
+jedec_id = "BFB6"
+package = "DIP32"
+
+[[chip]]
+name = "SST39SF040"
+manufacturer = "Microchip (SST)"
+family = "flash29"
+size = "512K"
+page_size = 1
+sector_size = 4096
+jedec_id = "BFB7"
+package = "DIP32"
+
+[[chip]]
+name = "AM29F010"
+manufacturer = "AMD"
+family = "flash29"
+size = "128K"
+page_size = 1
+sector_size = 16384
+jedec_id = "0120"
+package = "DIP32"
+
+[[chip]]
+name = "AM29F040"
+manufacturer = "AMD"
+family = "flash29"
+size = "512K"
+page_size = 1
+sector_size = 65536
+jedec_id = "01A4"
+package = "DIP32"
+
+[[chip]]
+name = "AT29C256"
+manufacturer = "Atmel"
+family = "flash29"
+size = "32K"
+page_size = 64
+jedec_id = "1FDC"
+package = "DIP28"
+
+[[chip]]
+name = "AT29C010A"
+manufacturer = "Atmel"
+family = "flash29"
+size = "128K"
+page_size = 128
+jedec_id = "1FD5"
+package = "DIP32"
+
+[[chip]]
+name = "AT29C020"
+manufacturer = "Atmel"
+family = "flash29"
+size = "256K"
+page_size = 256
+jedec_id = "1FDA"
+package = "DIP32"
+
+[[chip]]
+name = "AT29C040A"
+manufacturer = "Atmel"
+family = "flash29"
+size = "512K"
+page_size = 256
+jedec_id = "1FA4"
+package = "DIP32"
+
+[[chip]]
+name = "W25Q80"
+manufacturer = "Winbond"
+family = "spi25"
+size = "1M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4014"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "W25Q16"
+manufacturer = "Winbond"
+family = "spi25"
+size = "2M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4015"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "W25Q32"
+manufacturer = "Winbond"
+family = "spi25"
+size = "4M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4016"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "W25Q64"
+manufacturer = "Winbond"
+family = "spi25"
+size = "8M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4017"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "W25Q128"
+manufacturer = "Winbond"
+family = "spi25"
+size = "16M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4018"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "W25Q256"
+manufacturer = "Winbond"
+family = "spi25"
+size = "32M"
+page_size = 256
+sector_size = 4096
+jedec_id = "EF4019"
+vcc = 3.3
+package = "SOIC16 / SOIC8"
+adapter = "ADP-098 (SOIC16) or DIP8 adapter"
+notes = "4-byte addressing"
+
+[[chip]]
+name = "MX25L1606E"
+manufacturer = "Macronix"
+family = "spi25"
+size = "2M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C22015"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "MX25L3206E"
+manufacturer = "Macronix"
+family = "spi25"
+size = "4M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C22016"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "MX25L6406E"
+manufacturer = "Macronix"
+family = "spi25"
+size = "8M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C22017"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "MX25L12835F"
+manufacturer = "Macronix"
+family = "spi25"
+size = "16M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C22018"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "MX25L25635F"
+manufacturer = "Macronix"
+family = "spi25"
+size = "32M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C22019"
+vcc = 3.3
+package = "SOIC16 / SOIC8"
+adapter = "ADP-098 (SOIC16) or DIP8 adapter"
+notes = "4-byte addressing"
+
+[[chip]]
+name = "GD25Q16"
+manufacturer = "GigaDevice"
+family = "spi25"
+size = "2M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C84015"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "GD25Q32"
+manufacturer = "GigaDevice"
+family = "spi25"
+size = "4M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C84016"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "GD25Q64"
+manufacturer = "GigaDevice"
+family = "spi25"
+size = "8M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C84017"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "GD25Q128"
+manufacturer = "GigaDevice"
+family = "spi25"
+size = "16M"
+page_size = 256
+sector_size = 4096
+jedec_id = "C84018"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "EN25Q64"
+manufacturer = "Eon"
+family = "spi25"
+size = "8M"
+page_size = 256
+sector_size = 4096
+jedec_id = "1C3017"
+vcc = 3.3
+package = "SOIC8"
+adapter = "DIP8/SOIC8 adapter (ADP-098 DIP8 side)"
+
+[[chip]]
+name = "24C01"
+manufacturer = "Generic"
+family = "i2c24"
+size = 128
+page_size = 8
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C02"
+manufacturer = "Generic"
+family = "i2c24"
+size = 256
+page_size = 8
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C04"
+manufacturer = "Generic"
+family = "i2c24"
+size = 512
+page_size = 16
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C08"
+manufacturer = "Generic"
+family = "i2c24"
+size = "1K"
+page_size = 16
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C16"
+manufacturer = "Generic"
+family = "i2c24"
+size = "2K"
+page_size = 16
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C32"
+manufacturer = "Generic"
+family = "i2c24"
+size = "4K"
+page_size = 32
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C64"
+manufacturer = "Generic"
+family = "i2c24"
+size = "8K"
+page_size = 32
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C128"
+manufacturer = "Generic"
+family = "i2c24"
+size = "16K"
+page_size = 64
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C256"
+manufacturer = "Generic"
+family = "i2c24"
+size = "32K"
+page_size = 64
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "24C512"
+manufacturer = "Generic"
+family = "i2c24"
+size = "64K"
+page_size = 128
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+
+[[chip]]
+name = "93C46"
+manufacturer = "Generic"
+family = "microwire93"
+size = 128
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+notes = "8-bit organisation (ORG pin low)"
+
+[[chip]]
+name = "93C56"
+manufacturer = "Generic"
+family = "microwire93"
+size = 256
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+notes = "8-bit organisation (ORG pin low)"
+
+[[chip]]
+name = "93C66"
+manufacturer = "Generic"
+family = "microwire93"
+size = 512
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+notes = "8-bit organisation (ORG pin low)"
+
+[[chip]]
+name = "93C86"
+manufacturer = "Generic"
+family = "microwire93"
+size = "2K"
+package = "DIP8 / SOIC8"
+adapter = "DIP8 adapter"
+notes = "8-bit organisation (ORG pin low)"

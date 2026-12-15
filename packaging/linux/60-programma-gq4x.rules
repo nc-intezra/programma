@@ -1,0 +1,7 @@
+# programma: give the logged-in desktop user access to the GQ-4X4 (PRG-1121)
+# universal programmer. The GQ-4X4 enumerates as an unprogrammed Cypress FX2
+# (04b4:8613) both before and after its firmware is loaded.
+#
+# Note: other FX2-based gadgets (logic analysers, dev boards) share this id
+# and will also become accessible to the logged-in user.
+SUBSYSTEM=="usb", ATTR{idVendor}=="04b4", ATTR{idProduct}=="8613", TAG+="uaccess", MODE="0660"

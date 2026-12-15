@@ -1,0 +1,81 @@
+[package]
+name = "programma"
+description = "Linux GUI for the GQ-4X (GQ-4X4 / PRG-1121) universal programmer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+default-run = "programma"
+
+[dependencies]
+gq4x = { path = "../gq4x" }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "persistence", "accesskit"] }
+egui_extras = { version = "0.38" }
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+directories = "6"
+clap = { version = "4", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+anyhow = "1"
+
+# ---------------------------------------------------------------- packaging
+# .deb: `cargo deb -p programma`  (Ubuntu 22.04 – 26.04, Debian 12+)
+[package.metadata.deb]
+name = "programma"
+maintainer = "programma developers <noreply@github.com>"
+copyright = "programma developers"
+license-file = ["../../LICENSE-MIT", "0"]
+section = "electronics"
+priority = "optional"
+extended-description = """\
+A clean-sheet Linux application for the GQ-4X / GQ-4X4 (PRG-1121) universal \
+programmer: chip database, hex editor, read / verify / blank check / erase / \
+program, protocol trace, and tools to import the programmer firmware from a \
+USB capture of the vendor software. Runs on Wayland and X11 (GNOME, KDE)."""
+# Libraries opened at runtime by the GUI toolkit (not visible to ldd).
+depends = "$auto, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libwayland-egl1, libegl1, libgl1, libx11-6, libxcursor1, libxi6, libxrandr2"
+recommends = "xdg-desktop-portal, libgl1-mesa-dri"
+maintainer-scripts = "../../packaging/linux/debian"
+assets = [
+    ["target/release/programma", "usr/bin/", "755"],
+    ["target/release/programma-cli", "usr/bin/", "755"],
+    ["../../packaging/linux/programma.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/programma.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/linux/60-programma-gq4x.rules", "usr/lib/udev/rules.d/", "644"],
+    ["../../README.md", "usr/share/doc/programma/", "644"],
+    ["../../docs/reverse-engineering.md", "usr/share/doc/programma/", "644"],
+]
+
+# .rpm: `cargo build --release && cargo generate-rpm -p crates/programma --payload-compress xz`
+# (Rocky / Alma / RHEL 8, 9, 10; Fedora)
+[package.metadata.generate-rpm]
+name = "programma"
+summary = "Linux GUI for the GQ-4X universal programmer"
+license = "MIT OR Apache-2.0"
+post_install_script = "../../packaging/linux/postinst.sh"
+assets = [
+    { source = "target/release/programma", dest = "/usr/bin/programma", mode = "755" },
+    { source = "target/release/programma-cli", dest = "/usr/bin/programma-cli", mode = "755" },
+    { source = "../../packaging/linux/programma.desktop", dest = "/usr/share/applications/programma.desktop", mode = "644" },
+    { source = "../../packaging/linux/programma.svg", dest = "/usr/share/icons/hicolor/scalable/apps/programma.svg", mode = "644" },
+    { source = "../../packaging/linux/60-programma-gq4x.rules", dest = "/usr/lib/udev/rules.d/60-programma-gq4x.rules", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/programma/README.md", mode = "644", doc = true },
+    { source = "../../docs/reverse-engineering.md", dest = "/usr/share/doc/programma/reverse-engineering.md", mode = "644", doc = true },
+]
+auto-req = "builtin"
+
+[package.metadata.generate-rpm.requires]
+# Libraries opened at runtime by the GUI toolkit (sonames, so any EL / Fedora release resolves them).
+"libxkbcommon.so.0()(64bit)" = "*"
+"libxkbcommon-x11.so.0()(64bit)" = "*"
+"libwayland-client.so.0()(64bit)" = "*"
+"libwayland-cursor.so.0()(64bit)" = "*"
+"libwayland-egl.so.1()(64bit)" = "*"
+"libEGL.so.1()(64bit)" = "*"
+"libGL.so.1()(64bit)" = "*"
+"libX11.so.6()(64bit)" = "*"
+"libXcursor.so.1()(64bit)" = "*"
+"libXi.so.6()(64bit)" = "*"
+"libXrandr.so.2()(64bit)" = "*"
