@@ -68,6 +68,13 @@ sudo dnf install ./programma-*.x86_64.rpm
 The packages install a udev rule (`/usr/lib/udev/rules.d/60-programma-gq4x.rules`) that gives
 the logged-in desktop user access to the programmer. Replug the programmer after installing.
 
+## Releasing
+
+Bump `version` in `Cargo.toml`, add a matching section to [CHANGELOG.md](CHANGELOG.md), and merge
+to the default branch. CI builds both packages, test-installs them on every supported release,
+and publishes a GitHub Release with the `.deb`, the `.rpm` and `SHA256SUMS`, using the changelog
+section as release notes. Pushing a `vX.Y.Z` tag does the same.
+
 ## Build from source
 
 Requires Rust 1.95 or newer (`rustup`). No system development packages are needed: USB access is
