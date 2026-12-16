@@ -80,6 +80,40 @@ struct Console {
     history: Vec<String>,
 }
 
+/// What a pending file dialog is for.
+#[derive(Clone, Copy)]
+enum DialogFor {
+    OpenBuffer,
+    SaveBuffer,
+    ImportFirmware,
+    OpenCapture,
+    SaveTrace,
+    SaveCaptureText,
+}
+
+/// A file dialog request, built on the UI thread and shown on a worker thread.
+struct DialogSpec {
+    title: String,
+    save: bool,
+    file_name: Option<String>,
+    filters: Vec<(String, Vec<String>)>,
+}
+
+impl DialogSpec {
+    fn open(title: &str) -> Self {
+        Self { title: title.into(), save: false, file_name: None, filters: Vec::new() }
+    }
+
+    fn save(title: &str, file_name: impl Into<String>) -> Self {
+        Self { title: title.into(), save: true, file_name: Some(file_name.into()), filters: Vec::new() }
+    }
+
+    fn filter(mut self, name: &str, exts: &[&str]) -> Self {
+        self.filters.push((name.into(), exts.iter().map(|e| e.to_string()).collect()));
+        self
+    }
+}
+
 enum Confirm {
     Erase,
     Program,
@@ -115,6 +149,9 @@ pub struct App {
     job_range: Option<std::ops::Range<u32>>,
     /// (buffer generation, used length, sum16, crc32)
     stats: (u64, usize, u16, u32),
+    /// A file dialog that is open, and the channel its answer comes back on.
+    dialog: Option<(DialogFor, std::sync::mpsc::Receiver<Option<PathBuf>>)>,
+    ctx: egui::Context,
 }
 
 const SETTINGS_KEY: &str = "programma-settings";
@@ -155,6 +192,8 @@ impl App {
             show_about: false,
             job_range: None,
             stats: (u64::MAX, 0, 0, 0),
+            dialog: None,
+            ctx: cc.egui_ctx.clone(),
             db,
         };
         if let Some(e) = db_err {
@@ -355,12 +394,64 @@ impl App {
 
     // ---------------------------------------------------------------- files
 
-    fn dialog(&self) -> rfd::FileDialog {
-        let mut d = rfd::FileDialog::new();
-        if let Some(dir) = &self.settings.last_dir {
-            d = d.set_directory(dir);
+    /// Show a file dialog without blocking the window. The dialog runs on its own
+    /// thread (through the XDG desktop portal); the answer arrives in `poll_dialog`.
+    /// Running it on the UI thread made GNOME report "programma is not responding".
+    fn ask_file(&mut self, purpose: DialogFor, spec: DialogSpec) {
+        if self.dialog.is_some() {
+            return; // one dialog at a time
         }
-        d
+        let dir = self.settings.last_dir.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let ctx = self.ctx.clone();
+        let spawned = std::thread::Builder::new().name("file-dialog".into()).spawn(move || {
+            let mut d = rfd::FileDialog::new().set_title(spec.title);
+            if let Some(dir) = dir {
+                d = d.set_directory(dir);
+            }
+            if let Some(name) = spec.file_name {
+                d = d.set_file_name(name);
+            }
+            for (name, exts) in spec.filters {
+                d = d.add_filter(name, &exts);
+            }
+            let r = if spec.save { d.save_file() } else { d.pick_file() };
+            let _ = tx.send(r);
+            ctx.request_repaint();
+        });
+        match spawned {
+            Ok(_) => self.dialog = Some((purpose, rx)),
+            Err(e) => self.msg(Level::Error, format!("Cannot open file dialog: {e}")),
+        }
+    }
+
+    fn poll_dialog(&mut self) {
+        let Some((_, rx)) = &self.dialog else { return };
+        let path = match rx.try_recv() {
+            Ok(p) => p,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => None,
+        };
+        let (purpose, _) = self.dialog.take().unwrap();
+        let Some(path) = path else { return };
+        self.remember_dir(&path);
+        match purpose {
+            DialogFor::OpenBuffer => self.load_file(&path),
+            DialogFor::SaveBuffer => self.save_buffer_to(&path),
+            DialogFor::ImportFirmware => self.import_firmware_from(&path),
+            DialogFor::OpenCapture => self.load_capture(&path),
+            DialogFor::SaveTrace => match std::fs::write(&path, self.trace.to_text()) {
+                Ok(()) => self.msg(Level::Ok, format!("Trace saved to {}", path.display())),
+                Err(e) => self.msg(Level::Error, format!("Save failed: {e}")),
+            },
+            DialogFor::SaveCaptureText => {
+                let text: String = self.capture.events.iter().map(|e| capture::describe(e) + "\n").collect();
+                match std::fs::write(&path, text) {
+                    Ok(()) => self.msg(Level::Ok, format!("Capture listing saved to {}", path.display())),
+                    Err(e) => self.msg(Level::Error, format!("Save failed: {e}")),
+                }
+            }
+        }
     }
 
     fn remember_dir(&mut self, p: &Path) {
@@ -368,19 +459,15 @@ impl App {
     }
 
     fn open_file(&mut self) {
-        let Some(path) = self
-            .dialog()
-            .add_filter(
-                "All supported",
-                &["bin", "rom", "img", "hex", "ihx", "ihex", "s19", "s28", "s37", "srec", "mot"],
-            )
-            .add_filter("All files", &["*"])
-            .pick_file()
-        else {
-            return;
-        };
-        self.remember_dir(&path);
-        self.load_file(&path);
+        self.ask_file(
+            DialogFor::OpenBuffer,
+            DialogSpec::open("Open file into buffer")
+                .filter(
+                    "All supported",
+                    &["bin", "rom", "img", "hex", "ihx", "ihex", "s19", "s28", "s37", "srec", "mot"],
+                )
+                .filter("All files", &["*"]),
+        );
     }
 
     pub fn load_file(&mut self, path: &Path) {
@@ -413,28 +500,32 @@ impl App {
 
     fn save_file(&mut self) {
         let default = self.chip.as_ref().map(|c| format!("{}.bin", c.name)).unwrap_or_else(|| "buffer.bin".into());
-        let Some(path) = self
-            .dialog()
-            .set_file_name(default)
-            .add_filter("Binary", &["bin"])
-            .add_filter("Intel HEX", &["hex"])
-            .add_filter("Motorola S-record", &["s19", "srec"])
-            .save_file()
-        else {
-            return;
-        };
-        self.remember_dir(&path);
-        let fmt = FileFormat::detect(&path, &[]);
-        match formats::save(&path, fmt, &self.buffer.data, 0) {
+        self.ask_file(
+            DialogFor::SaveBuffer,
+            DialogSpec::save("Save buffer", default)
+                .filter("Binary", &["bin"])
+                .filter("Intel HEX", &["hex"])
+                .filter("Motorola S-record", &["s19", "srec"]),
+        );
+    }
+
+    fn save_buffer_to(&mut self, path: &Path) {
+        let fmt = FileFormat::detect(path, &[]);
+        match formats::save(path, fmt, &self.buffer.data, 0) {
             Ok(()) => self.msg(Level::Ok, format!("Saved {} ({})", path.display(), fmt.name())),
             Err(e) => self.msg(Level::Error, format!("Save failed: {e}")),
         }
     }
 
     fn import_firmware_file(&mut self) {
-        let Some(path) = self.dialog().add_filter("Intel HEX firmware", &["hex", "ihx"]).pick_file() else { return };
-        self.remember_dir(&path);
-        match self.store.import_file(&path) {
+        self.ask_file(
+            DialogFor::ImportFirmware,
+            DialogSpec::open("Import firmware (Intel HEX)").filter("Intel HEX firmware", &["hex", "ihx"]),
+        );
+    }
+
+    fn import_firmware_from(&mut self, path: &Path) {
+        match self.store.import_file(path) {
             Ok(p) => {
                 self.firmwares = self.store.list();
                 let name = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
@@ -446,11 +537,16 @@ impl App {
     }
 
     fn open_capture(&mut self) {
-        let Some(path) = self.dialog().add_filter("USB capture", &["pcapng", "pcap"]).pick_file() else { return };
-        self.remember_dir(&path);
-        self.capture.path = Some(path.clone());
+        self.ask_file(
+            DialogFor::OpenCapture,
+            DialogSpec::open("Open USB capture").filter("USB capture", &["pcapng", "pcap"]).filter("All files", &["*"]),
+        );
+    }
+
+    fn load_capture(&mut self, path: &Path) {
+        self.capture.path = Some(path.to_path_buf());
         self.capture.error = None;
-        match std::fs::read(&path).map_err(Error::from).and_then(|d| capture::parse(&d)) {
+        match std::fs::read(path).map_err(Error::from).and_then(|d| capture::parse(&d)) {
             Ok(ev) => {
                 self.capture.firmware = capture::extract_firmware(&ev);
                 self.capture.events = ev;
@@ -754,6 +850,10 @@ impl App {
                 ui.label(r);
                 ui.separator();
             }
+            if self.dialog.is_some() {
+                ui.label(RichText::new("Waiting for the file dialog…").weak());
+                ui.separator();
+            }
             let (lvl, text) = &self.status;
             ui.label(RichText::new(text).color(level_color(*lvl, ui)));
         });
@@ -800,12 +900,7 @@ impl App {
                 self.trace.clear();
             }
             if ui.button("Save as text…").clicked() {
-                if let Some(p) = self.dialog().set_file_name("gq4x-trace.txt").save_file() {
-                    match std::fs::write(&p, self.trace.to_text()) {
-                        Ok(()) => self.msg(Level::Ok, format!("Trace saved to {}", p.display())),
-                        Err(e) => self.msg(Level::Error, format!("Save failed: {e}")),
-                    }
-                }
+                self.ask_file(DialogFor::SaveTrace, DialogSpec::save("Save protocol trace", "gq4x-trace.txt"));
             }
         });
         let entries = self.trace.snapshot();
@@ -1009,10 +1104,7 @@ impl App {
                 ui.strong(format!("{} USB events", self.capture.events.len()));
                 ui.checkbox(&mut self.capture.bulk_only, "Hide firmware upload traffic");
                 if ui.button("Save as text…").clicked() {
-                    if let Some(p) = self.dialog().set_file_name("capture.txt").save_file() {
-                        let text: String = self.capture.events.iter().map(|e| capture::describe(e) + "\n").collect();
-                        let _ = std::fs::write(p, text);
-                    }
+                    self.ask_file(DialogFor::SaveCaptureText, DialogSpec::save("Save capture listing", "capture.txt"));
                 }
             });
             let shown: Vec<&UsbEvent> = self
@@ -1143,6 +1235,7 @@ fn open_path(p: &Path) {
 impl eframe::App for App {
     fn logic(&mut self, _ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_worker();
+        self.poll_dialog();
         if self.connected.is_none() && !self.worker.busy && self.last_scan.elapsed() > Duration::from_secs(2) {
             self.scan();
         }

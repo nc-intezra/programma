@@ -4,6 +4,22 @@ Each `## [x.y.z]` section becomes the notes of the GitHub Release for that versi
 To cut a release, bump `version` in `Cargo.toml`, add a section here, and merge to the
 default branch: CI builds, install-tests and publishes the packages.
 
+## [0.1.1] - 2026-12-16
+
+### Fixed
+
+- Opening, saving or importing a file no longer makes GNOME report "programma is not
+  responding". File dialogs now run off the UI thread, so the window keeps answering the
+  desktop while a dialog is open.
+
+### Downloads
+
+| File | For |
+| --- | --- |
+| `programma_0.1.1-1_amd64.deb` | Ubuntu 22.04, 24.04, 26.04 (and Debian 12+) |
+| `programma-0.1.1-1.x86_64.rpm` | Rocky / Alma / RHEL 8, 9, 10 (and Fedora) |
+| `SHA256SUMS` | Checksums for both packages |
+
 ## [0.1.0] - 2026-12-15
 
 First release of programma, a Linux GUI and command-line tool for the GQ-4X / GQ-4X4
