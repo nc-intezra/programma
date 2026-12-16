@@ -94,16 +94,67 @@ jobs:
       - run: programma --version
       - run: test -f /usr/lib/udev/rules.d/60-programma-gq4x.rules
 
+  # Publishes a GitHub Release when the default branch gets a version that has no
+  # release yet (bump `version` in Cargo.toml and add a CHANGELOG.md section to cut
+  # one), or when a `v*` tag is pushed. On every other push the same steps run as a
+  # dry run, so packaging and release notes are checked before merge.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: [install-deb, install-rpm]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check a tag matches the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "${GITHUB_REF_NAME}" = "${{ steps.v.outputs.tag }}"
       - uses: actions/download-artifact@v4
-      - uses: softprops/action-gh-release@v2
         with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          ls -l
+          test -n "$(ls *.deb)" && test -n "$(ls *.rpm)"
+          sha256sum *.deb *.rpm > SHA256SUMS
+          cat SHA256SUMS
+      - name: Release notes
+        run: |
+          # The CHANGELOG.md section for this version, without its heading.
+          awk -v v="${{ steps.v.outputs.version }}" '
+            /^## / { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
+            found { print }' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for ${{ steps.v.outputs.version }}"; exit 1; }
+          cat notes.md
+      - name: Publish
+        if: >-
+          steps.v.outputs.exists == 'false' && (
+            startsWith(github.ref, 'refs/tags/v') ||
+            github.ref_name == github.event.repository.default_branch ||
+            github.event_name == 'workflow_dispatch')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: programma ${{ steps.v.outputs.version }}
+          body_path: notes.md
           files: |
-            deb/*.deb
-            rpm/*.rpm
+            dist/*.deb
+            dist/*.rpm
+            dist/SHA256SUMS
